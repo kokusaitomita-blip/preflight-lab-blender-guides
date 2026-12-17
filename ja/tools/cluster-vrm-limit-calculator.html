@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="VRM 1.0アバターの三角形数、マテリアル、サブメッシュ、ノード、テクスチャサイズ、.vrmファイルサイズを、clusterのアップロード制限と比べる無料・オフラインの計算器。">
+<title>cluster VRM 1.0 制限チェッカー（無料・オフライン）| Preflight Lab</title>
+<style>
+  :root { --bg:#F7F7F5; --panel:#FFFFFF; --ink:#1A1A1A; --muted:#4A4A4A; --band:#1E1E1E; --line:#D0D0CC;
+          --pass:#1D6B3A; --fail:#B3261E; --warn:#8A5A00; --info:#2F4F7F; --accent:#E07A1F; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  header { background:var(--band); color:#FFFFFF; padding:20px 6%; }
+  header h1 { margin:0; font-size:1.5rem; line-height:1.3; }
+  header p { margin:6px 0 0; color:#E6E6E6; font-size:0.95rem; }
+  main { max-width:880px; margin:0 auto; padding:20px 6% 48px; }
+  .notice { background:#FFF8E6; border:1px solid #E8D29A; border-radius:6px; padding:12px 14px; margin:0 0 20px; }
+  .notice strong { display:block; }
+  fieldset { border:1px solid var(--line); border-radius:6px; background:var(--panel); margin:0 0 16px; padding:12px 14px 4px; }
+  legend { font-weight:700; padding:0 6px; }
+  .row { margin:0 0 14px; }
+  label { display:block; font-weight:600; }
+  .hint { display:block; color:var(--muted); font-size:0.9rem; }
+  input[type=text] { width:100%; max-width:280px; min-height:44px; font:inherit; padding:8px 10px; border:1px solid #8C8C88; border-radius:4px; background:#FFFFFF; color:var(--ink); }
+  input:focus, button:focus, summary:focus, a:focus { outline:3px solid var(--accent); outline-offset:2px; }
+  details { margin:4px 0 12px; }
+  summary { cursor:pointer; min-height:44px; display:flex; align-items:center; color:var(--info); font-weight:600; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px 14px; }
+  .buttons { display:flex; flex-wrap:wrap; gap:12px; margin:8px 0 24px; }
+  button { min-height:44px; min-width:44px; font:inherit; font-weight:700; padding:8px 18px; border-radius:4px; cursor:pointer; }
+  .primary { background:var(--band); color:#FFFFFF; border:2px solid var(--band); }
+  .secondary { background:#FFFFFF; color:var(--ink); border:2px solid #8C8C88; }
+  #summary { font-weight:700; font-size:1.1rem; margin:0 0 12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-left:6px solid var(--line); border-radius:6px; padding:10px 14px; margin:0 0 10px; }
+  .card h3 { margin:0 0 4px; font-size:1rem; }
+  .badge { display:inline-block; min-width:96px; text-align:center; font-weight:700; color:#FFFFFF; border-radius:4px; padding:2px 8px; margin-right:8px; font-size:0.9rem; }
+  .s-PASS { border-left-color:var(--pass); } .s-PASS .badge { background:var(--pass); }
+  .s-FAIL { border-left-color:var(--fail); } .s-FAIL .badge { background:var(--fail); }
+  .s-WARN { border-left-color:var(--warn); } .s-WARN .badge { background:var(--warn); }
+  .s-REFERENCE { border-left-color:var(--info); } .s-REFERENCE .badge { background:var(--info); }
+  .s-INVALID { border-left-color:var(--fail); } .s-INVALID .badge { background:#5C1A16; }
+  .s-NOT_CHECKED { border-left-color:#8C8C88; } .s-NOT_CHECKED .badge { background:#5E5E5A; }
+  dl { display:grid; grid-template-columns:max-content 1fr; gap:2px 12px; margin:6px 0 0; }
+  dt { color:var(--muted); } dd { margin:0; font-variant-numeric:tabular-nums; }
+  .cta { background:var(--panel); border:2px solid var(--band); border-radius:6px; padding:14px; margin:24px 0; }
+  .cta a { color:#0B4F9C; font-weight:700; word-break:break-all; display:inline-block; min-height:44px; padding:10px 0; }
+  .site { background:var(--panel); border-bottom:1px solid var(--line); padding:4px 6%; }
+  .site ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:0 18px; }
+  .site a { display:inline-block; min-height:44px; padding:10px 0; color:#0B4F9C; }
+  footer { color:var(--muted); font-size:0.9rem; border-top:1px solid var(--line); padding-top:12px; }
+  @media print { header { background:#FFFFFF; color:#000000; } .buttons { display:none; } }
+</style>
+
+<!-- search-entry tags ja 2026-12-17 -->
+<link rel="canonical" href="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/ja/tools/cluster-vrm-limit-calculator.html">
+<link rel="alternate" hreflang="en" href="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/tools/cluster-vrm-limit-calculator.html">
+<link rel="alternate" hreflang="ja" href="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/ja/tools/cluster-vrm-limit-calculator.html">
+<link rel="alternate" hreflang="x-default" href="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/tools/cluster-vrm-limit-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Preflight Lab">
+<meta property="og:title" content="cluster VRM 1.0 制限チェッカー（無料・オフライン）| Preflight Lab">
+<meta property="og:description" content="VRM 1.0アバターの三角形数、マテリアル、サブメッシュ、ノード、テクスチャサイズ、.vrmファイルサイズを、clusterのアップロード制限と比べる無料・オフラインの計算器。">
+<meta property="og:url" content="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/ja/tools/cluster-vrm-limit-calculator.html">
+<meta property="og:image" content="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Preflight Lab: Blender VRM, Geometry Nodes &amp; Hair Guides">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="cluster VRM 1.0 制限チェッカー（無料・オフライン）| Preflight Lab">
+<meta name="twitter:description" content="VRM 1.0アバターの三角形数、マテリアル、サブメッシュ、ノード、テクスチャサイズ、.vrmファイルサイズを、clusterのアップロード制限と比べる無料・オフラインの計算器。">
+<meta name="twitter:image" content="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"cluster VRM制限チェッカー","url":"https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/ja/tools/cluster-vrm-limit-calculator.html","description":"VRM 1.0アバターの三角形数、マテリアル、サブメッシュ、ノード、テクスチャサイズ、.vrmファイルサイズを、clusterのアップロード制限と比べる無料・オフラインの計算器。","isAccessibleForFree":true,"browserRequirements":"Requires JavaScript. Runs in the browser.","inLanguage":"ja","publisher":{"@type":"Organization","name":"Preflight Lab"},"isPartOf":{"@type":"WebSite","@id":"https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/ja/#website","url":"https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/ja/"}}</script>
+</head>
+<body>
+<header>
+  <h1>cluster VRM制限チェッカー</h1>
+  <p>VRM 1.0アバターの数値を手で入力し、clusterが公開している制限と比べる無料・オフラインのチェックです。何もアップロードされず、このページは通信をしません。</p>
+</header>
+<nav class="site" aria-label="ガイド"><ul><li><a href="../index.html">Blenderガイド一覧</a></li><li><a href="../fix-vrm-over-limit.html">clusterの制限を超えたVRMを直す</a></li><li><a href="../common-mistakes.html">書き出し前によくあるミス</a></li><li><a href="../hair-triangle-budget.html">アニメ調の髪の三角形数予算</a></li><li><a href="../../tools/cluster-vrm-limit-calculator.html" hreflang="en" lang="en">English</a></li></ul></nav>
+<main>
+  <div class="notice" role="note">
+    <strong>これは保証ではありません。</strong>
+    ここでPASSでも、clusterがアップロードを受け付けるとは限らず、品質についても何も示しません。
+    リグ、ウェイト、表情、スプリングボーン、コライダー、コンストレイント、ヒューマノイドのボーン割り当ては確認<em>しません</em>。
+    制限値はclusterのヘルプページ（2026-12-16確認）によるもので、変わることがあります。常に公式ページが優先です。
+  </div>
+
+  <form id="calc" autocomplete="off" novalidate>
+    <fieldset>
+      <legend>メッシュ</legend>
+      <div class="row"><label for="triangles">三角形数</label><span class="hint">三角形化した後、モディファイアーを適用した状態の数（書き出すすべてのメッシュ）。</span><input type="text" inputmode="numeric" id="triangles" name="triangles"></div>
+      <div class="row"><label for="materials">マテリアル数</label><span class="hint">書き出すファイルに入るマテリアルの種類の数。</span><input type="text" inputmode="numeric" id="materials" name="materials"></div>
+      <div class="row"><label for="submeshes">サブメッシュ数</label><span class="hint">通常は、各メッシュで使っているマテリアルスロット1つにつき1つ。</span><input type="text" inputmode="numeric" id="submeshes" name="submeshes"></div>
+    </fieldset>
+    <fieldset>
+      <legend>ノードとボーン</legend>
+      <div class="row"><label for="nodes">ノード数（合計）</label><span class="hint">書き出すメッシュ＋アーマチュア＋エンプティ＋すべてのボーン。カメラとライトは数えません。空欄にすると下の内訳を使います。</span><input type="text" inputmode="numeric" id="nodes" name="nodes"></div>
+      <details id="nodeBreakdown">
+        <summary>ノード数を内訳で入力する</summary>
+        <div class="grid2">
+          <div><label for="n_meshes">メッシュオブジェクト</label><input type="text" inputmode="numeric" id="n_meshes"></div>
+          <div><label for="n_armatures">アーマチュア</label><input type="text" inputmode="numeric" id="n_armatures"></div>
+          <div><label for="n_empties">エンプティ</label><input type="text" inputmode="numeric" id="n_empties"></div>
+          <div><label for="n_bones">ボーン（すべて）</label><input type="text" inputmode="numeric" id="n_bones"></div>
+        </div>
+        <p class="hint">「ノード数（合計）」が空欄のときだけ使います。内訳の空欄は0として数えますが、少なくとも1つは入力してください。</p>
+      </details>
+      <div class="row"><label for="bones">ボーン数</label><span class="hint">参考のみ。200はclusterの英語版ヘルプページにある数字で、参考として表示するだけでFAILにはしません。</span><input type="text" inputmode="numeric" id="bones" name="bones"></div>
+    </fieldset>
+    <fieldset>
+      <legend>テクスチャとファイル</legend>
+      <div class="row"><label for="texMaxEdge">テクスチャの最大辺（px）</label><span class="hint">テクスチャ1枚ごとの幅・高さのうち、いちばん長いもの。</span><input type="text" inputmode="numeric" id="texMaxEdge" name="texMaxEdge"></div>
+      <div class="row"><label for="texTotalPixels">テクスチャの総ピクセル数</label><span class="hint">すべてのテクスチャの「幅×高さ」の合計。警告のみ。例：2048×2048のテクスチャ2枚＝8388608。</span><input type="text" inputmode="numeric" id="texTotalPixels" name="texTotalPixels"></div>
+      <div class="row"><label for="fileMB">書き出した.vrmファイルのサイズ（MB）</label><span class="hint">書き出した後のファイルで確認します。小数も入力できます（例：42.7）。</span><input type="text" inputmode="decimal" id="fileMB" name="fileMB"></div>
+    </fieldset>
+    <div class="buttons">
+      <button type="submit" class="primary">数値をチェック</button>
+      <button type="button" class="secondary" id="resetBtn">すべて消去</button>
+      <button type="button" class="secondary" id="copyBtn">結果をテキストでコピー</button>
+    </div>
+  </form>
+
+  <section aria-live="polite" id="results" aria-label="結果"></section>
+
+  <section class="cta" aria-label="有料版">
+    <strong>手で数えるのが面倒なら</strong>
+    <p>VRM Platform Preflight（$19）は、このcluster VRM 1.0のチェックをBlender 4.2 LTSの中で行い、シーンから数値を測ります。</p>
+    <a href="https://preflightlab3d.itch.io/vrm-platform-preflight" rel="noopener noreferrer">https://preflightlab3d.itch.io/vrm-platform-preflight</a><br>
+    <a href="https://preflightlab.gumroad.com/l/vrm-platform-preflight" rel="noopener noreferrer">https://preflightlab.gumroad.com/l/vrm-platform-preflight</a><br>
+    <a href="https://superhivemarket.com/products/269984" rel="noopener noreferrer">https://superhivemarket.com/products/269984</a>
+  </section>
+
+  <footer>
+    <p>制限値の出典：clusterヘルプセンター「Limitations to custom avatars」（英語版の題名。英語版と日本語版のページ）、2026-12-16確認。テクスチャの総ピクセル数は、日本語版ページでは12M（M＝1,000×1,000なので12,000,000）、英語版ページでは12,582,912と書かれています。この計算器では厳しい方の12,000,000を、警告としてのみ使います。clusterは「MB」が10^6バイトか2^20バイトかを定めていません。100に近い場合は余裕を残してください。</p>
+    <p>cluster VRM Limit Calculator v1.0.0（日本語表示）by Preflight Lab。cluster, Inc.との提携や推奨はありません。AIの補助を受けて作成しました。</p>
+  </footer>
+</main>
+
+<script id="calc-core">
+/* Pure logic: no DOM access. Tested separately with Node.js. */
+var LIMITS = [
+  { key:"triangles",      label:"Triangles",                 limit:72000,    kind:"hard",      integer:true },
+  { key:"materials",      label:"Materials",                 limit:25,       kind:"hard",      integer:true },
+  { key:"submeshes",      label:"Submeshes",                 limit:25,       kind:"hard",      integer:true },
+  { key:"nodes",          label:"Nodes",                     limit:1000,     kind:"hard",      integer:true },
+  { key:"texMaxEdge",     label:"Largest texture edge (px)", limit:8192,     kind:"hard",      integer:true },
+  { key:"texTotalPixels", label:"Total texture pixels",      limit:12000000, kind:"warn",      integer:true },
+  { key:"bones",          label:"Bones",                     limit:200,      kind:"reference", integer:true },
+  { key:"fileMB",         label:"Exported file size (MB)",   limit:100,      kind:"hard",      integer:false }
+];
+
+function parseValue(raw, integer) {
+  var s = (raw === undefined || raw === null) ? "" : String(raw).trim().replace(/,/g, "");
+  if (s === "") return { state:"empty" };
+  if (!/^-?\d+(\.\d+)?$/.test(s)) return { state:"invalid", reason:"Not a number." };
+  var v = Number(s);
+  if (!isFinite(v)) return { state:"invalid", reason:"Not a number." };
+  if (v < 0) return { state:"invalid", reason:"Cannot be negative." };
+  if (integer && s.indexOf(".") !== -1) return { state:"invalid", reason:"Must be a whole number." };
+  return { state:"ok", value:v };
+}
+
+function nodesFromBreakdown(parts) {
+  var keys = ["n_meshes","n_armatures","n_empties","n_bones"], total = 0, filled = 0;
+  for (var i = 0; i < keys.length; i++) {
+    var p = parseValue(parts[keys[i]], true);
+    if (p.state === "invalid") return { state:"invalid", reason:"Breakdown: " + p.reason };
+    if (p.state === "ok") { total += p.value; filled++; }
+  }
+  if (filled === 0) return { state:"empty" };
+  return { state:"ok", value:total, fromBreakdown:true };
+}
+
+function round1Up(x) { return Math.ceil(x * 10 - 1e-9) / 10; }
+
+function checkOne(def, parsed) {
+  var r = { key:def.key, label:def.label, limit:def.limit, kind:def.kind, input:null, over:null, reducePct:null, status:"", note:"" };
+  if (parsed.state === "empty") { r.status = "NOT_CHECKED"; r.note = "No value entered."; return r; }
+  if (parsed.state === "invalid") { r.status = "INVALID"; r.note = parsed.reason; return r; }
+  r.input = parsed.value;
+  if (parsed.fromBreakdown) r.note = "Total from breakdown. ";
+  var over = parsed.value - def.limit;
+  if (over > 0) {
+    r.over = def.integer ? over : Math.round(over * 1000) / 1000;
+    r.reducePct = round1Up(over / parsed.value * 100);
+  } else {
+    r.over = 0; r.reducePct = 0;
+  }
+  if (def.kind === "hard") {
+    r.status = over > 0 ? "FAIL" : "PASS";
+    if (over <= 0 && parsed.value === def.limit) r.note += "Exactly at the limit.";
+  } else if (def.kind === "warn") {
+    r.status = over > 0 ? "WARN" : "PASS";
+    r.note += over > 0 ? "Warning only: textures may be compressed or resized in the app. This is not an upload limit." : "Within the compression guide value.";
+  } else {
+    r.status = "REFERENCE";
+    r.note += over > 0 ? "Above 200 (English help figure). Shown for reference only, not a fail." : "At or below 200 (English help figure). Reference only.";
+  }
+  return r;
+}
+
+function runChecks(values) {
+  var out = [];
+  for (var i = 0; i < LIMITS.length; i++) {
+    var def = LIMITS[i], parsed;
+    if (def.key === "nodes") {
+      parsed = parseValue(values.nodes, true);
+      if (parsed.state === "empty") parsed = nodesFromBreakdown(values);
+    } else {
+      parsed = parseValue(values[def.key], def.integer);
+    }
+    out.push(checkOne(def, parsed));
+  }
+  return out;
+}
+
+function summarize(results) {
+  var c = { PASS:0, FAIL:0, WARN:0, REFERENCE:0, INVALID:0, NOT_CHECKED:0 };
+  for (var i = 0; i < results.length; i++) c[results[i].status]++;
+  var hardChecked = 0;
+  for (var j = 0; j < results.length; j++) if (results[j].kind === "hard" && (results[j].status === "PASS" || results[j].status === "FAIL")) hardChecked++;
+  var headline;
+  if (c.INVALID > 0) headline = "Fix " + c.INVALID + " invalid value(s) first.";
+  else if (c.FAIL > 0) headline = c.FAIL + " hard limit(s) exceeded.";
+  else if (hardChecked < 6) headline = "No hard limit exceeded among the " + hardChecked + " of 6 hard items you entered.";
+  else headline = "All 6 hard limits are within range (not a guarantee of acceptance).";
+  return { counts:c, headline:headline };
+}
+
+function fmt(n) {
+  if (n === null || n === undefined) return "-";
+  var parts = String(n).split(".");
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return parts.join(".");
+}
+
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function renderHTML(results) {
+  var s = summarize(results), h = '<p id="summary">' + esc(s.headline) + '</p>';
+  for (var i = 0; i < results.length; i++) {
+    var r = results[i];
+    h += '<div class="card s-' + r.status + '"><h3><span class="badge">' + r.status.replace("_"," ") + '</span>' + esc(r.label) + '</h3><dl>' +
+      '<dt>Your value</dt><dd>' + fmt(r.input) + '</dd>' +
+      '<dt>Limit</dt><dd>' + fmt(r.limit) + (r.kind === "warn" ? " (warning only)" : r.kind === "reference" ? " (reference only)" : "") + '</dd>' +
+      '<dt>Over by</dt><dd>' + (r.input === null ? "-" : fmt(r.over)) + '</dd>' +
+      '<dt>Reduce by</dt><dd>' + (r.input === null ? "-" : (r.reducePct > 0 ? fmt(r.reducePct) + "% to fit" : "0%")) + '</dd>' +
+      (r.note ? '<dt>Note</dt><dd>' + esc(r.note) + '</dd>' : '') + '</dl></div>';
+  }
+  if (s.counts.FAIL > 0 || s.counts.WARN > 0) {
+    h += '<p>Want these numbers measured from your Blender scene automatically? See VRM Platform Preflight ($19): ' +
+      '<a href="https://preflightlab3d.itch.io/vrm-platform-preflight" rel="noopener noreferrer">https://preflightlab3d.itch.io/vrm-platform-preflight</a></p>';
+  }
+  return h;
+}
+
+function renderText(results) {
+  var s = summarize(results), lines = ["cluster VRM Limit Calculator v1.0.0 result", s.headline];
+  for (var i = 0; i < results.length; i++) {
+    var r = results[i];
+    lines.push(r.status + " | " + r.label + " | value " + fmt(r.input) + " | limit " + fmt(r.limit) +
+      " | over " + (r.input === null ? "-" : fmt(r.over)) + " | reduce " + (r.input === null ? "-" : fmt(r.reducePct) + "%") + (r.note ? " | " + r.note : ""));
+  }
+  lines.push("Not a guarantee of acceptance or quality. Rig, weights, expressions and spring bones are not checked.");
+  return lines.join("\n");
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { LIMITS:LIMITS, parseValue:parseValue, runChecks:runChecks, summarize:summarize, renderHTML:renderHTML, renderText:renderText, round1Up:round1Up };
+}
+</script>
+<script id="calc-ui-ja">
+/* Japanese display layer only. Calculation, limits and judgements come unchanged from calc-core above. */
+var LABEL_JA = { triangles:"三角形数", materials:"マテリアル数", submeshes:"サブメッシュ数", nodes:"ノード数",
+  texMaxEdge:"テクスチャの最大辺（px）", texTotalPixels:"テクスチャの総ピクセル数", bones:"ボーン数", fileMB:"書き出したファイルのサイズ（MB）" };
+var STATUS_JA = { PASS:"PASS 範囲内", FAIL:"FAIL 超過", WARN:"WARN 注意", REFERENCE:"参考", INVALID:"無効", NOT_CHECKED:"未入力" };
+var NOTE_JA = {
+  "No value entered.":"値が入力されていません。",
+  "Not a number.":"数値ではありません。",
+  "Cannot be negative.":"マイナスの値は使えません。",
+  "Must be a whole number.":"整数で入力してください。",
+  "Exactly at the limit.":"上限ちょうどです。",
+  "Warning only: textures may be compressed or resized in the app. This is not an upload limit.":"警告のみ：アプリ内でテクスチャが圧縮・縮小されることがあります。アップロード制限ではありません。",
+  "Within the compression guide value.":"圧縮の目安値の範囲内です。",
+  "Above 200 (English help figure). Shown for reference only, not a fail.":"200（英語版ヘルプの数字）を超えています。参考として表示するだけで、FAILにはしません。",
+  "At or below 200 (English help figure). Reference only.":"200（英語版ヘルプの数字）以下です。参考のみ。"
+};
+function noteJa(n) {
+  if (!n) return "";
+  var pre = "";
+  if (n.indexOf("Total from breakdown. ") === 0) { pre = "内訳の合計です。"; n = n.slice("Total from breakdown. ".length); }
+  if (n.indexOf("Breakdown: ") === 0) { var r = n.slice("Breakdown: ".length); return pre + "内訳：" + (NOTE_JA[r] || r); }
+  if (n === "") return pre;
+  return pre + (NOTE_JA[n] || n);
+}
+function headlineJa(en) {
+  var m;
+  if ((m = /^Fix (\d+) invalid value\(s\) first\.$/.exec(en))) return "先に無効な値を" + m[1] + "件直してください。";
+  if ((m = /^(\d+) hard limit\(s\) exceeded\.$/.exec(en))) return "アップロード上限を超えている項目が" + m[1] + "件あります。";
+  if ((m = /^No hard limit exceeded among the (\d+) of 6 hard items you entered\.$/.exec(en))) return "入力した" + m[1] + "項目（アップロード上限6項目中）では、超過はありません。";
+  if (en === "All 6 hard limits are within range (not a guarantee of acceptance).") return "アップロード上限6項目はすべて範囲内です（受け付けの保証ではありません）。";
+  return en;
+}
+function renderHTMLja(results) {
+  var s = summarize(results), h = '<p id="summary">' + esc(headlineJa(s.headline)) + '</p>';
+  for (var i = 0; i < results.length; i++) {
+    var r = results[i], note = noteJa(r.note);
+    h += '<div class="card s-' + r.status + '"><h3><span class="badge">' + STATUS_JA[r.status] + '</span>' + esc(LABEL_JA[r.key]) + '</h3><dl>' +
+      '<dt>入力値</dt><dd>' + fmt(r.input) + '</dd>' +
+      '<dt>上限</dt><dd>' + fmt(r.limit) + (r.kind === "warn" ? "（警告のみ）" : r.kind === "reference" ? "（参考のみ）" : "") + '</dd>' +
+      '<dt>超過量</dt><dd>' + (r.input === null ? "-" : fmt(r.over)) + '</dd>' +
+      '<dt>減らす割合</dt><dd>' + (r.input === null ? "-" : (r.reducePct > 0 ? fmt(r.reducePct) + "%減らすと収まります" : "0%")) + '</dd>' +
+      (note ? '<dt>メモ</dt><dd>' + esc(note) + '</dd>' : '') + '</dl></div>';
+  }
+  if (s.counts.FAIL > 0 || s.counts.WARN > 0) {
+    h += '<p>この数値をBlenderのシーンから自動で測るなら、VRM Platform Preflight（$19）をご覧ください：' +
+      '<a href="https://preflightlab3d.itch.io/vrm-platform-preflight" rel="noopener noreferrer">https://preflightlab3d.itch.io/vrm-platform-preflight</a></p>';
+  }
+  return h;
+}
+function renderTextJa(results) {
+  var s = summarize(results), lines = ["cluster VRM制限チェッカー v1.0.0（日本語表示）の結果", headlineJa(s.headline)];
+  for (var i = 0; i < results.length; i++) {
+    var r = results[i], note = noteJa(r.note);
+    lines.push(r.status + " | " + LABEL_JA[r.key] + " | 入力値 " + fmt(r.input) + " | 上限 " + fmt(r.limit) +
+      " | 超過 " + (r.input === null ? "-" : fmt(r.over)) + " | 削減 " + (r.input === null ? "-" : fmt(r.reducePct) + "%") + (note ? " | " + note : ""));
+  }
+  lines.push("受け付けや品質を保証するものではありません。リグ、ウェイト、表情、スプリングボーンは確認していません。");
+  return lines.join("\n");
+}
+if (typeof module !== "undefined" && module.exports) {
+  module.exports.renderHTMLja = renderHTMLja; module.exports.renderTextJa = renderTextJa; module.exports.headlineJa = headlineJa; module.exports.noteJa = noteJa;
+}
+(function () {
+  if (typeof document === "undefined") return;
+  var ids = ["triangles","materials","submeshes","nodes","n_meshes","n_armatures","n_empties","n_bones","bones","texMaxEdge","texTotalPixels","fileMB"];
+  var form = document.getElementById("calc"), out = document.getElementById("results"), last = null;
+  function collect() { var v = {}; for (var i = 0; i < ids.length; i++) v[ids[i]] = document.getElementById(ids[i]).value; return v; }
+  form.addEventListener("submit", function (e) { e.preventDefault(); last = runChecks(collect()); out.innerHTML = renderHTMLja(last); });
+  document.getElementById("resetBtn").addEventListener("click", function () { form.reset(); out.innerHTML = ""; last = null; });
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    if (!last) { last = runChecks(collect()); out.innerHTML = renderHTMLja(last); }
+    var text = renderTextJa(last), btn = this;
+    function done(ok) { btn.textContent = ok ? "コピーしました" : "コピーできませんでした。結果を選んでコピーしてください"; setTimeout(function () { btn.textContent = "結果をテキストでコピー"; }, 2500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  });
+})();
+</script>
+</body>
+</html>
