@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Texture Memory Calculator for Blender &amp; VRM Creators</title>
+  <meta name="description" content="Free offline-ready texture GPU memory (VRAM) estimator for Blender and VRM creators. Calculate base and mipmap memory in KB and MB plus total megapixels.">
+  <link rel="canonical" href="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/tools/texture-memory-calculator.html">
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-subtle: #f0f4f8;
+      --border: #d0d7de;
+      --border-strong: #8c959f;
+      --text: #1f2328;
+      --text-muted: #57606a;
+      --accent: #0969da;
+      --accent-hover: #0550ae;
+      --accent-soft: #ddf4ff;
+      --error-bg: #ffebe9;
+      --error-border: #cf222e;
+      --error-text: #a40e26;
+      --warn-bg: #fff8c5;
+      --warn-border: #d4a72c;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 3px rgba(31, 35, 40, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      color: var(--text);
+      background-color: var(--bg);
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    header {
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 4vw, 2rem);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.125rem;
+      line-height: 1.3;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 560px) {
+      .container {
+        padding: 28px 24px 48px;
+      }
+      .card {
+        padding: 22px;
+      }
+      .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .field-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 11px;
+      font: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      appearance: auto;
+    }
+
+    input[type="number"] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="number"]:focus-visible,
+    select:focus-visible,
+    input[type="checkbox"]:focus-visible,
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .presets-label {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .preset-btn {
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      min-height: 32px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checkbox-row label {
+      cursor: pointer;
+      display: block;
+      margin: 0;
+    }
+
+    .error-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      border-radius: var(--radius-sm);
+      color: var(--error-text);
+      font-size: 0.925rem;
+      font-weight: 500;
+    }
+
+    .error-box[hidden] {
+      display: none;
+    }
+
+    .result-hero {
+      padding: 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+    }
+
+    .result-hero-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 0 0 4px;
+    }
+
+    .result-hero-value {
+      margin: 0;
+      font-size: clamp(1.5rem, 5vw, 2.15rem);
+      font-weight: 700;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .result-hero-sub {
+      margin: 6px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .metric-box {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      min-width: 0;
+    }
+
+    .metric-label {
+      margin: 0 0 4px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .metric-primary {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .metric-secondary {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .formula-note {
+      margin: 14px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .notice {
+      padding: 12px 14px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .notice strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    ul.info-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.925rem;
+    }
+
+    ul.info-list li + li {
+      margin-top: 8px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.875em;
+      background: var(--surface-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .worked-example {
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.925rem;
+    }
+
+    .worked-example p {
+      margin: 0 0 8px;
+    }
+
+    .worked-example p:last-child {
+      margin-bottom: 0;
+    }
+
+    a {
+      color: var(--accent);
+      text-underline-offset: 2px;
+    }
+
+    a:hover {
+      color: var(--accent-hover);
+    }
+
+    .links-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.925rem;
+    }
+
+    .links-list li + li {
+      margin-top: 8px;
+    }
+
+    footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    footer p {
+      margin: 0 0 6px;
+    }
+
+    footer p:last-child {
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <p class="eyebrow">Blender &amp; VRM Utility</p>
+      <h1>Texture Memory Calculator</h1>
+      <p class="subtitle">Estimate uncompressed and block-compressed GPU texture memory (VRAM) for Blender scenes and VRM avatars. Runs entirely in your browser with no external requests or tracking.</p>
+    </header>
+
+    <main>
+      <section class="card" aria-labelledby="inputs-heading">
+        <h2 id="inputs-heading">Texture Parameters</h2>
+        <form id="calc-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="width">Texture width (px)</label>
+              <input id="width" name="width" type="number" inputmode="numeric" min="1" max="32768" step="1" value="2048" required aria-describedby="dim-hint">
+            </div>
+
+            <div class="field">
+              <label for="height">Texture height (px)</label>
+              <input id="height" name="height" type="number" inputmode="numeric" min="1" max="32768" step="1" value="2048" required aria-describedby="dim-hint">
+            </div>
+
+            <div class="field field-full">
+              <div class="presets" role="group" aria-label="Quick square texture resolution presets">
+                <span class="presets-label">Quick square presets:</span>
+                <button type="button" class="preset-btn" data-size="512">512&times;512</button>
+                <button type="button" class="preset-btn" data-size="1024">1024&times;1024</button>
+                <button type="button" class="preset-btn" data-size="2048">2048&times;2048</button>
+                <button type="button" class="preset-btn" data-size="4096">4096&times;4096</button>
+              </div>
+              <p class="hint" id="dim-hint">Whole pixels from 1 to 32,768.</p>
+            </div>
+
+            <div class="field">
+              <label for="count">Number of textures</label>
+              <input id="count" name="count" type="number" inputmode="numeric" min="1" max="10000" step="1" value="1" required aria-describedby="count-hint">
+              <p class="hint" id="count-hint">Whole number from 1 to 10,000.</p>
+            </div>
+
+            <div class="field">
+              <label for="format">Pixel / GPU format</label>
+              <select id="format" name="format" aria-describedby="format-hint">
+                <option value="RGBA8" selected>RGBA8 (4 bytes/px)</option>
+                <option value="RGB8">RGB8 (3 bytes/px)</option>
+                <option value="RGBA16F">RGBA16F (8 bytes/px)</option>
+                <option value="BC7_DXT5">BC7 / DXT5 estimate (1 byte/px)</option>
+                <option value="BC1_DXT1">BC1 / DXT1 estimate (0.5 bytes/px)</option>
+              </select>
+              <p class="hint" id="format-hint">Selects bytes per pixel used in the GPU memory estimate.</p>
+            </div>
+
+            <div class="field field-full">
+              <div class="checkbox-row">
+                <input id="mipmaps" name="mipmaps" type="checkbox" checked>
+                <div>
+                  <label for="mipmaps">Include mipmaps estimate (&times; 4/3)</label>
+                  <p class="hint">Adds approximately 33.33% for a full mipmap pyramid.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <div id="error" class="error-box" role="alert" aria-live="assertive" hidden></div>
+      </section>
+
+      <section class="card" aria-labelledby="result-heading">
+        <h2 id="result-heading">Estimated GPU Memory</h2>
+        <div id="result" aria-live="polite" aria-atomic="true"></div>
+        <p class="formula-note">
+          Formula: <code>base bytes = width &times; height &times; bytes_per_pixel &times; count</code>.
+          When mipmaps are checked, estimated total is <code>base bytes &times; (4 / 3)</code>.
+          Binary units: <code>1 KB = 1,024 bytes</code>, <code>1 MB = 1,024 KB = 1,048,576 bytes</code>.
+          Megapixels: <code>(width &times; height &times; count) / 1,000,000</code>.
+        </p>
+      </section>
+
+      <section class="card" aria-labelledby="example-heading">
+        <h2 id="example-heading">Worked Example</h2>
+        <div class="worked-example">
+          <p><strong>2048 &times; 2048, RGBA8 (4 bytes/px), 1 texture:</strong></p>
+          <p>
+            Base bytes: <code>2048 &times; 2048 &times; 4 &times; 1 = 16,777,216 bytes</code> = <code>16,384.00 KB</code> = <strong>16.00 MB</strong> base.
+          </p>
+          <p>
+            With mipmaps estimate (<code>&times; 4/3</code>): <code>16,777,216 &times; 4 / 3 &approx; 22,369,621.33 bytes</code> = <code>21,845.33 KB</code> = <strong>21.33 MB</strong> with mipmaps estimate.
+          </p>
+          <p>
+            Total megapixels: <code>4,194,304 / 1,000,000</code> = <strong>4.19 MP</strong>.
+          </p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">Important Scope &amp; Limitations</h2>
+        <div class="notice">
+          <strong>GPU memory estimate only &mdash; not file size and not a platform limit check</strong>
+          PNG, JPEG, WebP, or VRM file sizes on disk are usually much smaller than decompressed or GPU-resident texture memory. This tool also does not validate VRChat, cluster, Unity, or VRM platform performance ranks or upload quotas.
+        </div>
+        <ul class="info-list">
+          <li><strong>Uncompressed &amp; estimated VRAM:</strong> Blender and real-time engines upload textures to GPU memory in pixel or GPU-compressed formats rather than PNG/JPEG bytes.</li>
+          <li><strong>Block compression varies:</strong> BC7/DXT5 (1 byte/px) and BC1/DXT1 (0.5 bytes/px) are nominal estimates. Actual GPU allocation depends on 4&times;4 block alignment, non-power-of-two dimensions, mip chain rounding, and engine or driver padding.</li>
+          <li><strong>3-channel formats:</strong> Many GPUs and engines internally expand RGB8 (3 bytes/px) to 4-byte RGBA8 alignment in VRAM; treat RGB8 as a raw 3-byte calculation rather than a driver guarantee.</li>
+          <li><strong>Mipmaps factor:</strong> Multiplying by <code>4/3</code> is the standard geometric-series estimate for a full mipmap chain; actual mip memory depends on exact dimensions and minimum mip block sizes.</li>
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="links-heading">
+        <h2 id="links-heading">Related Guides &amp; Resources</h2>
+        <ul class="links-list">
+          <li><a href="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/">Preflight Lab Blender Guides</a> &mdash; reference notes and workflow utilities for Blender and VRM preparation.</li>
+          <li><a href="https://preflightlab3d.itch.io/vrm-platform-preflight">VRM Platform Preflight on itch.io</a> &mdash; companion VRM preflight resource page.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>AI disclosure: built with AI assistance under human direction.</p>
+      <p>Privacy: static standalone page with no cookies, no browser storage, no analytics, and no external network requests.</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var BYTES_PER_KB = 1024;
+      var BYTES_PER_MB = 1024 * 1024;
+      var MAX_DIMENSION = 32768;
+      var MAX_COUNT = 10000;
+
+      var FORMATS = {
+        RGBA8: { bpp: 4, label: 'RGBA8 (4 bytes/px)' },
+        RGB8: { bpp: 3, label: 'RGB8 (3 bytes/px)' },
+        RGBA16F: { bpp: 8, label: 'RGBA16F (8 bytes/px)' },
+        BC7_DXT5: { bpp: 1, label: 'BC7 / DXT5 estimate (1 byte/px)' },
+        BC1_DXT1: { bpp: 0.5, label: 'BC1 / DXT1 estimate (0.5 bytes/px)' }
+      };
+
+      var formEl = document.getElementById('calc-form');
+      var widthEl = document.getElementById('width');
+      var heightEl = document.getElementById('height');
+      var countEl = document.getElementById('count');
+      var formatEl = document.getElementById('format');
+      var mipmapsEl = document.getElementById('mipmaps');
+      var resultEl = document.getElementById('result');
+      var errorEl = document.getElementById('error');
+      var presetButtons = document.querySelectorAll('.preset-btn');
+
+      function formatValue(num) {
+        if (!Number.isFinite(num)) {
+          return '0.00';
+        }
+        var abs = Math.abs(num);
+        var decimals = (abs > 0 && abs < 0.01) ? 4 : 2;
+        return num.toLocaleString('en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function formatInt(num) {
+        return Math.round(num).toLocaleString('en-US');
+      }
+
+      function parsePositiveInt(rawValue, fieldName, maxVal) {
+        var trimmed = String(rawValue).trim();
+        if (trimmed === '') {
+          return { error: fieldName + ' is required.' };
+        }
+        var num = Number(trimmed);
+        if (!Number.isFinite(num)) {
+          return { error: fieldName + ' must be a finite number.' };
+        }
+        if (num <= 0) {
+          return { error: fieldName + ' must be greater than 0.' };
+        }
+        if (!Number.isInteger(num)) {
+          return { error: fieldName + ' must be a whole number.' };
+        }
+        if (num > maxVal) {
+          return { error: fieldName + ' exceeds the maximum supported value of ' + maxVal.toLocaleString('en-US') + '.' };
+        }
+        return { value: num };
+      }
+
+      function clearElement(el) {
+        while (el.firstChild) {
+          el.removeChild(el.firstChild);
+        }
+      }
+
+      function createMetricBox(labelText, primaryText, secondaryText) {
+        var box = document.createElement('div');
+        box.className = 'metric-box';
+
+        var label = document.createElement('p');
+        label.className = 'metric-label';
+        label.textContent = labelText;
+
+        var primary = document.createElement('p');
+        primary.className = 'metric-primary';
+        primary.textContent = primaryText;
+
+        var secondary = document.createElement('p');
+        secondary.className = 'metric-secondary';
+        secondary.textContent = secondaryText;
+
+        box.appendChild(label);
+        box.appendChild(primary);
+        box.appendChild(secondary);
+        return box;
+      }
+
+      function showError(messages) {
+        errorEl.textContent = messages.join(' ');
+        errorEl.hidden = false;
+
+        clearElement(resultEl);
+        var hero = document.createElement('div');
+        hero.className = 'result-hero';
+
+        var heroLabel = document.createElement('p');
+        heroLabel.className = 'result-hero-label';
+        heroLabel.textContent = 'Calculation paused';
+
+        var heroVal = document.createElement('p');
+        heroVal.className = 'result-hero-value';
+        heroVal.textContent = 'Invalid input';
+
+        var heroSub = document.createElement('p');
+        heroSub.className = 'result-hero-sub';
+        heroSub.textContent = 'Enter positive whole numbers within the supported limits to view estimated GPU memory.';
+
+        hero.appendChild(heroLabel);
+        hero.appendChild(heroVal);
+        hero.appendChild(heroSub);
+        resultEl.appendChild(hero);
+      }
+
+      function calculate() {
+        var wRes = parsePositiveInt(widthEl.value, 'Texture width', MAX_DIMENSION);
+        var hRes = parsePositiveInt(heightEl.value, 'Texture height', MAX_DIMENSION);
+        var cRes = parsePositiveInt(countEl.value, 'Number of textures', MAX_COUNT);
+        var fmtKey = formatEl.value;
+        var fmt = Object.prototype.hasOwnProperty.call(FORMATS, fmtKey) ? FORMATS[fmtKey] : null;
+
+        var errors = [];
+        if (wRes.error) errors.push(wRes.error);
+        if (hRes.error) errors.push(hRes.error);
+        if (cRes.error) errors.push(cRes.error);
+        if (!fmt || !Number.isFinite(fmt.bpp) || fmt.bpp <= 0) {
+          errors.push('Select a valid texture format.');
+        }
+
+        if (errors.length > 0) {
+          showError(errors);
+          return;
+        }
+
+        var w = wRes.value;
+        var h = hRes.value;
+        var count = cRes.value;
+        var bpp = fmt.bpp;
+        var useMipmaps = Boolean(mipmapsEl.checked);
+
+        var perTexBaseBytes = w * h * bpp;
+        var totalBaseBytes = perTexBaseBytes * count;
+        var perTexMipBytes = perTexBaseBytes * (4 / 3);
+        var totalMipBytes = totalBaseBytes * (4 / 3);
+        var totalPixels = w * h * count;
+        var totalMP = totalPixels / 1000000;
+
+        if (!Number.isFinite(totalBaseBytes) || !Number.isFinite(totalMipBytes)) {
+          showError(['Result exceeds finite calculation range. Reduce dimensions or texture count.']);
+          return;
+        }
+
+        errorEl.textContent = '';
+        errorEl.hidden = true;
+
+        var totalBaseKB = totalBaseBytes / BYTES_PER_KB;
+        var totalBaseMB = totalBaseBytes / BYTES_PER_MB;
+        var totalMipKB = totalMipBytes / BYTES_PER_KB;
+        var totalMipMB = totalMipBytes / BYTES_PER_MB;
+
+        var perTexBaseKB = perTexBaseBytes / BYTES_PER_KB;
+        var perTexBaseMB = perTexBaseBytes / BYTES_PER_MB;
+        var perTexMipKB = perTexMipBytes / BYTES_PER_KB;
+        var perTexMipMB = perTexMipBytes / BYTES_PER_MB;
+
+        clearElement(resultEl);
+
+        var hero = document.createElement('div');
+        hero.className = 'result-hero';
+
+        var heroLabel = document.createElement('p');
+        heroLabel.className = 'result-hero-label';
+        heroLabel.textContent = useMipmaps
+          ? 'Total estimated GPU memory (with mipmaps × 4/3)'
+          : 'Total estimated GPU memory (base, no mipmaps)';
+
+        var heroVal = document.createElement('p');
+        heroVal.className = 'result-hero-value';
+        heroVal.textContent = useMipmaps
+          ? formatValue(totalMipMB) + ' MB'
+          : formatValue(totalBaseMB) + ' MB';
+
+        var heroSub = document.createElement('p');
+        heroSub.className = 'result-hero-sub';
+        var texWord = count === 1 ? 'texture' : 'textures';
+        heroSub.textContent = useMipmaps
+          ? formatValue(totalMipKB) + ' KB  |  ' + formatInt(w) + ' × ' + formatInt(h) + ' px, ' + formatInt(count) + ' ' + texWord + ', ' + fmt.label
+          : formatValue(totalBaseKB) + ' KB  |  ' + formatInt(w) + ' × ' + formatInt(h) + ' px, ' + formatInt(count) + ' ' + texWord + ', ' + fmt.label;
+
+        hero.appendChild(heroLabel);
+        hero.appendChild(heroVal);
+        hero.appendChild(heroSub);
+
+        var grid = document.createElement('div');
+        grid.className = 'metrics-grid';
+
+        grid.appendChild(createMetricBox(
+          'Total base memory (no mipmaps)',
+          formatValue(totalBaseMB) + ' MB',
+          formatValue(totalBaseKB) + ' KB (' + formatInt(totalBaseBytes) + ' bytes)'
+        ));
+
+        if (useMipmaps) {
+          grid.appendChild(createMetricBox(
+            'Total with mipmaps (× 4/3 estimate)',
+            formatValue(totalMipMB) + ' MB',
+            formatValue(totalMipKB) + ' KB'
+          ));
+        }
+
+        grid.appendChild(createMetricBox(
+          'Per texture (base)',
+          formatValue(perTexBaseMB) + ' MB',
+          formatValue(perTexBaseKB) + ' KB'
+        ));
+
+        if (useMipmaps) {
+          grid.appendChild(createMetricBox(
+            'Per texture (with mipmaps estimate)',
+            formatValue(perTexMipMB) + ' MB',
+            formatValue(perTexMipKB) + ' KB'
+          ));
+        }
+
+        grid.appendChild(createMetricBox(
+          'Total megapixels',
+          formatValue(totalMP) + ' MP',
+          formatInt(totalPixels) + ' total pixels'
+        ));
+
+        resultEl.appendChild(hero);
+        resultEl.appendChild(grid);
+      }
+
+      formEl.addEventListener('submit', function (event) {
+        event.preventDefault();
+        calculate();
+      });
+
+      [widthEl, heightEl, countEl].forEach(function (el) {
+        el.addEventListener('input', calculate);
+        el.addEventListener('change', calculate);
+      });
+
+      formatEl.addEventListener('change', calculate);
+      mipmapsEl.addEventListener('change', calculate);
+
+      for (var i = 0; i < presetButtons.length; i++) {
+        presetButtons[i].addEventListener('click', function () {
+          var size = this.getAttribute('data-size');
+          if (size) {
+            widthEl.value = size;
+            heightEl.value = size;
+            calculate();
+          }
+        });
+      }
+
+      calculate();
+    })();
+  </script>
+</body>
+</html>
