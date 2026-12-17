@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Free offline calculator checking VRM 1.0 avatar triangles, materials, submeshes, nodes, texture size, and .vrm file size against cluster's upload limits.">
+<title>cluster VRM 1.0 Limit Calculator (Free, Offline) | Preflight Lab</title>
+<style>
+  :root { --bg:#F7F7F5; --panel:#FFFFFF; --ink:#1A1A1A; --muted:#4A4A4A; --band:#1E1E1E; --line:#D0D0CC;
+          --pass:#1D6B3A; --fail:#B3261E; --warn:#8A5A00; --info:#2F4F7F; --accent:#E07A1F; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  header { background:var(--band); color:#FFFFFF; padding:20px 6%; }
+  header h1 { margin:0; font-size:1.5rem; line-height:1.3; }
+  header p { margin:6px 0 0; color:#E6E6E6; font-size:0.95rem; }
+  main { max-width:880px; margin:0 auto; padding:20px 6% 48px; }
+  .notice { background:#FFF8E6; border:1px solid #E8D29A; border-radius:6px; padding:12px 14px; margin:0 0 20px; }
+  .notice strong { display:block; }
+  fieldset { border:1px solid var(--line); border-radius:6px; background:var(--panel); margin:0 0 16px; padding:12px 14px 4px; }
+  legend { font-weight:700; padding:0 6px; }
+  .row { margin:0 0 14px; }
+  label { display:block; font-weight:600; }
+  .hint { display:block; color:var(--muted); font-size:0.9rem; }
+  input[type=text] { width:100%; max-width:280px; min-height:44px; font:inherit; padding:8px 10px; border:1px solid #8C8C88; border-radius:4px; background:#FFFFFF; color:var(--ink); }
+  input:focus, button:focus, summary:focus, a:focus { outline:3px solid var(--accent); outline-offset:2px; }
+  details { margin:4px 0 12px; }
+  summary { cursor:pointer; min-height:44px; display:flex; align-items:center; color:var(--info); font-weight:600; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px 14px; }
+  .buttons { display:flex; flex-wrap:wrap; gap:12px; margin:8px 0 24px; }
+  button { min-height:44px; min-width:44px; font:inherit; font-weight:700; padding:8px 18px; border-radius:4px; cursor:pointer; }
+  .primary { background:var(--band); color:#FFFFFF; border:2px solid var(--band); }
+  .secondary { background:#FFFFFF; color:var(--ink); border:2px solid #8C8C88; }
+  #summary { font-weight:700; font-size:1.1rem; margin:0 0 12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-left:6px solid var(--line); border-radius:6px; padding:10px 14px; margin:0 0 10px; }
+  .card h3 { margin:0 0 4px; font-size:1rem; }
+  .badge { display:inline-block; min-width:96px; text-align:center; font-weight:700; color:#FFFFFF; border-radius:4px; padding:2px 8px; margin-right:8px; font-size:0.9rem; }
+  .s-PASS { border-left-color:var(--pass); } .s-PASS .badge { background:var(--pass); }
+  .s-FAIL { border-left-color:var(--fail); } .s-FAIL .badge { background:var(--fail); }
+  .s-WARN { border-left-color:var(--warn); } .s-WARN .badge { background:var(--warn); }
+  .s-REFERENCE { border-left-color:var(--info); } .s-REFERENCE .badge { background:var(--info); }
+  .s-INVALID { border-left-color:var(--fail); } .s-INVALID .badge { background:#5C1A16; }
+  .s-NOT_CHECKED { border-left-color:#8C8C88; } .s-NOT_CHECKED .badge { background:#5E5E5A; }
+  dl { display:grid; grid-template-columns:max-content 1fr; gap:2px 12px; margin:6px 0 0; }
+  dt { color:var(--muted); } dd { margin:0; font-variant-numeric:tabular-nums; }
+  .cta { background:var(--panel); border:2px solid var(--band); border-radius:6px; padding:14px; margin:24px 0; }
+  .cta a { color:#0B4F9C; font-weight:700; word-break:break-all; display:inline-block; min-height:44px; padding:10px 0; }
+  .site { background:var(--panel); border-bottom:1px solid var(--line); padding:4px 6%; }
+  .site ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:0 18px; }
+  .site a { display:inline-block; min-height:44px; padding:10px 0; color:#0B4F9C; }
+  footer { color:var(--muted); font-size:0.9rem; border-top:1px solid var(--line); padding-top:12px; }
+  @media print { header { background:#FFFFFF; color:#000000; } .buttons { display:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>cluster VRM Limit Calculator</h1>
+  <p>Free, offline, manual-entry check of a VRM 1.0 avatar's numbers against cluster's published limits. Nothing is uploaded; this page makes no network requests.</p>
+</header>
+<nav class="site" aria-label="Guides"><ul><li><a href="../index.html">All Blender guides</a></li><li><a href="../fix-vrm-over-limit.html">Fixing a VRM that is over cluster&#x27;s limits</a></li><li><a href="../common-mistakes.html">Common mistakes before export</a></li><li><a href="../hair-triangle-budget.html">Anime hair triangle budget</a></li></ul></nav>
+<main>
+  <div class="notice" role="note">
+    <strong>This is not a guarantee.</strong>
+    A PASS here does not guarantee that cluster will accept your upload, and it says nothing about quality.
+    Rig, weights, expressions, spring bones, colliders, constraints and humanoid bone mapping are <em>not</em> checked.
+    Limits come from cluster's help page (checked 2026-12-16) and may change; the official page always wins.
+  </div>
+
+  <form id="calc" autocomplete="off" novalidate>
+    <fieldset>
+      <legend>Mesh</legend>
+      <div class="row"><label for="triangles">Triangles</label><span class="hint">After triangulation, with modifiers applied (all exported meshes).</span><input type="text" inputmode="numeric" id="triangles" name="triangles"></div>
+      <div class="row"><label for="materials">Materials</label><span class="hint">Unique materials in the exported file.</span><input type="text" inputmode="numeric" id="materials" name="materials"></div>
+      <div class="row"><label for="submeshes">Submeshes</label><span class="hint">Usually one per material slot used on each mesh.</span><input type="text" inputmode="numeric" id="submeshes" name="submeshes"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Nodes and bones</legend>
+      <div class="row"><label for="nodes">Nodes (total)</label><span class="hint">Exported meshes + armature + empties + every bone. Cameras and lights are not counted. Leave empty to use the breakdown below.</span><input type="text" inputmode="numeric" id="nodes" name="nodes"></div>
+      <details id="nodeBreakdown">
+        <summary>Enter nodes as a breakdown instead</summary>
+        <div class="grid2">
+          <div><label for="n_meshes">Mesh objects</label><input type="text" inputmode="numeric" id="n_meshes"></div>
+          <div><label for="n_armatures">Armatures</label><input type="text" inputmode="numeric" id="n_armatures"></div>
+          <div><label for="n_empties">Empties</label><input type="text" inputmode="numeric" id="n_empties"></div>
+          <div><label for="n_bones">Bones (all)</label><input type="text" inputmode="numeric" id="n_bones"></div>
+        </div>
+        <p class="hint">Used only when "Nodes (total)" is empty. Empty breakdown fields count as 0, but at least one must be filled.</p>
+      </details>
+      <div class="row"><label for="bones">Bones</label><span class="hint">Reference only. 200 appears on cluster's English help page; it is shown for information, not as a hard fail.</span><input type="text" inputmode="numeric" id="bones" name="bones"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Textures and file</legend>
+      <div class="row"><label for="texMaxEdge">Largest texture edge (px)</label><span class="hint">The longest width or height of any single texture.</span><input type="text" inputmode="numeric" id="texMaxEdge" name="texMaxEdge"></div>
+      <div class="row"><label for="texTotalPixels">Total texture pixels</label><span class="hint">Sum of width x height over all textures. Warning only. Example: two 2048x2048 textures = 8388608.</span><input type="text" inputmode="numeric" id="texTotalPixels" name="texTotalPixels"></div>
+      <div class="row"><label for="fileMB">Exported .vrm file size (MB)</label><span class="hint">Check the file after export. Decimals allowed, for example 42.7.</span><input type="text" inputmode="decimal" id="fileMB" name="fileMB"></div>
+    </fieldset>
+    <div class="buttons">
+      <button type="submit" class="primary">Check numbers</button>
+      <button type="button" class="secondary" id="resetBtn">Clear all</button>
+      <button type="button" class="secondary" id="copyBtn">Copy result as text</button>
+    </div>
+  </form>
+
+  <section aria-live="polite" id="results" aria-label="Results"></section>
+
+  <section class="cta" aria-label="Paid version">
+    <strong>Tired of counting by hand?</strong>
+    <p>VRM Platform Preflight ($19) runs these cluster VRM 1.0 checks inside Blender 4.2 LTS and measures the numbers from your scene for you.</p>
+    <a href="https://preflightlab3d.itch.io/vrm-platform-preflight" rel="noopener noreferrer">https://preflightlab3d.itch.io/vrm-platform-preflight</a><br>
+    <a href="https://preflightlab.gumroad.com/l/vrm-platform-preflight" rel="noopener noreferrer">https://preflightlab.gumroad.com/l/vrm-platform-preflight</a><br>
+    <a href="https://superhivemarket.com/products/269984" rel="noopener noreferrer">https://superhivemarket.com/products/269984</a>
+  </section>
+
+  <footer>
+    <p>Limits source: cluster Help Center, "Limitations to custom avatars" (English and Japanese pages), checked 2026-12-16. For total texture pixels, the Japanese page gives 12M with M = 1,000 x 1,000 (12,000,000), while the English page lists 12,582,912. This calculator uses the stricter 12,000,000, as a warning only. "MB" is not defined by cluster as 10^6 or 2^20 bytes; if you are close to 100, leave a margin.</p>
+    <p>cluster VRM Limit Calculator v1.0.0 by Preflight Lab. Not affiliated with or endorsed by cluster, Inc. Made with AI assistance.</p>
+  </footer>
+</main>
+
+<script id="calc-core">
+/* Pure logic: no DOM access. Tested separately with Node.js. */
+var LIMITS = [
+  { key:"triangles",      label:"Triangles",                 limit:72000,    kind:"hard",      integer:true },
+  { key:"materials",      label:"Materials",                 limit:25,       kind:"hard",      integer:true },
+  { key:"submeshes",      label:"Submeshes",                 limit:25,       kind:"hard",      integer:true },
+  { key:"nodes",          label:"Nodes",                     limit:1000,     kind:"hard",      integer:true },
+  { key:"texMaxEdge",     label:"Largest texture edge (px)", limit:8192,     kind:"hard",      integer:true },
+  { key:"texTotalPixels", label:"Total texture pixels",      limit:12000000, kind:"warn",      integer:true },
+  { key:"bones",          label:"Bones",                     limit:200,      kind:"reference", integer:true },
+  { key:"fileMB",         label:"Exported file size (MB)",   limit:100,      kind:"hard",      integer:false }
+];
+
+function parseValue(raw, integer) {
+  var s = (raw === undefined || raw === null) ? "" : String(raw).trim().replace(/,/g, "");
+  if (s === "") return { state:"empty" };
+  if (!/^-?\d+(\.\d+)?$/.test(s)) return { state:"invalid", reason:"Not a number." };
+  var v = Number(s);
+  if (!isFinite(v)) return { state:"invalid", reason:"Not a number." };
+  if (v < 0) return { state:"invalid", reason:"Cannot be negative." };
+  if (integer && s.indexOf(".") !== -1) return { state:"invalid", reason:"Must be a whole number." };
+  return { state:"ok", value:v };
+}
+
+function nodesFromBreakdown(parts) {
+  var keys = ["n_meshes","n_armatures","n_empties","n_bones"], total = 0, filled = 0;
+  for (var i = 0; i < keys.length; i++) {
+    var p = parseValue(parts[keys[i]], true);
+    if (p.state === "invalid") return { state:"invalid", reason:"Breakdown: " + p.reason };
+    if (p.state === "ok") { total += p.value; filled++; }
+  }
+  if (filled === 0) return { state:"empty" };
+  return { state:"ok", value:total, fromBreakdown:true };
+}
+
+function round1Up(x) { return Math.ceil(x * 10 - 1e-9) / 10; }
+
+function checkOne(def, parsed) {
+  var r = { key:def.key, label:def.label, limit:def.limit, kind:def.kind, input:null, over:null, reducePct:null, status:"", note:"" };
+  if (parsed.state === "empty") { r.status = "NOT_CHECKED"; r.note = "No value entered."; return r; }
+  if (parsed.state === "invalid") { r.status = "INVALID"; r.note = parsed.reason; return r; }
+  r.input = parsed.value;
+  if (parsed.fromBreakdown) r.note = "Total from breakdown. ";
+  var over = parsed.value - def.limit;
+  if (over > 0) {
+    r.over = def.integer ? over : Math.round(over * 1000) / 1000;
+    r.reducePct = round1Up(over / parsed.value * 100);
+  } else {
+    r.over = 0; r.reducePct = 0;
+  }
+  if (def.kind === "hard") {
+    r.status = over > 0 ? "FAIL" : "PASS";
+    if (over <= 0 && parsed.value === def.limit) r.note += "Exactly at the limit.";
+  } else if (def.kind === "warn") {
+    r.status = over > 0 ? "WARN" : "PASS";
+    r.note += over > 0 ? "Warning only: textures may be compressed or resized in the app. This is not an upload limit." : "Within the compression guide value.";
+  } else {
+    r.status = "REFERENCE";
+    r.note += over > 0 ? "Above 200 (English help figure). Shown for reference only, not a fail." : "At or below 200 (English help figure). Reference only.";
+  }
+  return r;
+}
+
+function runChecks(values) {
+  var out = [];
+  for (var i = 0; i < LIMITS.length; i++) {
+    var def = LIMITS[i], parsed;
+    if (def.key === "nodes") {
+      parsed = parseValue(values.nodes, true);
+      if (parsed.state === "empty") parsed = nodesFromBreakdown(values);
+    } else {
+      parsed = parseValue(values[def.key], def.integer);
+    }
+    out.push(checkOne(def, parsed));
+  }
+  return out;
+}
+
+function summarize(results) {
+  var c = { PASS:0, FAIL:0, WARN:0, REFERENCE:0, INVALID:0, NOT_CHECKED:0 };
+  for (var i = 0; i < results.length; i++) c[results[i].status]++;
+  var hardChecked = 0;
+  for (var j = 0; j < results.length; j++) if (results[j].kind === "hard" && (results[j].status === "PASS" || results[j].status === "FAIL")) hardChecked++;
+  var headline;
+  if (c.INVALID > 0) headline = "Fix " + c.INVALID + " invalid value(s) first.";
+  else if (c.FAIL > 0) headline = c.FAIL + " hard limit(s) exceeded.";
+  else if (hardChecked < 6) headline = "No hard limit exceeded among the " + hardChecked + " of 6 hard items you entered.";
+  else headline = "All 6 hard limits are within range (not a guarantee of acceptance).";
+  return { counts:c, headline:headline };
+}
+
+function fmt(n) {
+  if (n === null || n === undefined) return "-";
+  var parts = String(n).split(".");
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return parts.join(".");
+}
+
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function renderHTML(results) {
+  var s = summarize(results), h = '<p id="summary">' + esc(s.headline) + '</p>';
+  for (var i = 0; i < results.length; i++) {
+    var r = results[i];
+    h += '<div class="card s-' + r.status + '"><h3><span class="badge">' + r.status.replace("_"," ") + '</span>' + esc(r.label) + '</h3><dl>' +
+      '<dt>Your value</dt><dd>' + fmt(r.input) + '</dd>' +
+      '<dt>Limit</dt><dd>' + fmt(r.limit) + (r.kind === "warn" ? " (warning only)" : r.kind === "reference" ? " (reference only)" : "") + '</dd>' +
+      '<dt>Over by</dt><dd>' + (r.input === null ? "-" : fmt(r.over)) + '</dd>' +
+      '<dt>Reduce by</dt><dd>' + (r.input === null ? "-" : (r.reducePct > 0 ? fmt(r.reducePct) + "% to fit" : "0%")) + '</dd>' +
+      (r.note ? '<dt>Note</dt><dd>' + esc(r.note) + '</dd>' : '') + '</dl></div>';
+  }
+  if (s.counts.FAIL > 0 || s.counts.WARN > 0) {
+    h += '<p>Want these numbers measured from your Blender scene automatically? See VRM Platform Preflight ($19): ' +
+      '<a href="https://preflightlab3d.itch.io/vrm-platform-preflight" rel="noopener noreferrer">https://preflightlab3d.itch.io/vrm-platform-preflight</a></p>';
+  }
+  return h;
+}
+
+function renderText(results) {
+  var s = summarize(results), lines = ["cluster VRM Limit Calculator v1.0.0 result", s.headline];
+  for (var i = 0; i < results.length; i++) {
+    var r = results[i];
+    lines.push(r.status + " | " + r.label + " | value " + fmt(r.input) + " | limit " + fmt(r.limit) +
+      " | over " + (r.input === null ? "-" : fmt(r.over)) + " | reduce " + (r.input === null ? "-" : fmt(r.reducePct) + "%") + (r.note ? " | " + r.note : ""));
+  }
+  lines.push("Not a guarantee of acceptance or quality. Rig, weights, expressions and spring bones are not checked.");
+  return lines.join("\n");
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { LIMITS:LIMITS, parseValue:parseValue, runChecks:runChecks, summarize:summarize, renderHTML:renderHTML, renderText:renderText, round1Up:round1Up };
+}
+</script>
+<script id="calc-ui">
+(function () {
+  if (typeof document === "undefined") return;
+  var ids = ["triangles","materials","submeshes","nodes","n_meshes","n_armatures","n_empties","n_bones","bones","texMaxEdge","texTotalPixels","fileMB"];
+  var form = document.getElementById("calc"), out = document.getElementById("results"), last = null;
+  function collect() { var v = {}; for (var i = 0; i < ids.length; i++) v[ids[i]] = document.getElementById(ids[i]).value; return v; }
+  form.addEventListener("submit", function (e) { e.preventDefault(); last = runChecks(collect()); out.innerHTML = renderHTML(last); });
+  document.getElementById("resetBtn").addEventListener("click", function () { form.reset(); out.innerHTML = ""; last = null; });
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    if (!last) { last = runChecks(collect()); out.innerHTML = renderHTML(last); }
+    var text = renderText(last), btn = this;
+    function done(ok) { btn.textContent = ok ? "Copied" : "Copy failed: select the results and copy"; setTimeout(function () { btn.textContent = "Copy result as text"; }, 2500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  });
+})();
+</script>
+</body>
+</html>
