@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Five checks before exporting Blender Geometry Nodes: evaluated triangle stats, instances, color and UV attributes, fixed seeds, and re-import comparison.">
+<title>Checks Before Exporting Blender Geometry Nodes | Preflight Lab</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F7F5;color:#1A1A1A;font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:#1E1E1E;color:#FFF;padding:18px 6%}header a{color:#FFF;text-decoration:none;font-weight:700}
+nav{background:#FFF;border-bottom:1px solid #D0D0CC;padding:6px 6%}nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px}
+nav a{display:inline-block;min-height:44px;padding:10px 0;color:#0B4F9C}nav a[aria-current=page]{color:#1A1A1A;font-weight:700;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:24px 6% 48px}h1{font-size:1.7rem;line-height:1.3}h2{font-size:1.25rem;margin-top:1.8em}
+a{color:#0B4F9C}a:focus{outline:3px solid #E07A1F;outline-offset:2px}code{background:#ECECE8;padding:1px 5px;border-radius:3px}
+.box{background:#FFF;border:1px solid #D0D0CC;border-left:6px solid #1E1E1E;border-radius:6px;padding:12px 16px;margin:18px 0}
+.product{background:#FFF;border:2px solid #1E1E1E;border-radius:6px;padding:14px 16px;margin:22px 0}.product a{word-break:break-all;display:inline-block;min-height:44px;padding:8px 0}
+table{border-collapse:collapse;width:100%;background:#FFF}th,td{border:1px solid #D0D0CC;padding:8px;text-align:left;vertical-align:top}
+footer{color:#4A4A4A;font-size:.9rem;border-top:1px solid #D0D0CC;margin-top:36px;padding-top:12px}</style>
+</head>
+<body>
+<header><a href="index.html">Preflight Lab Blender guides</a></header>
+<nav aria-label="Guides"><ul><li><a href="index.html">Which add-on do I need?</a></li><li><a href="fix-vrm-over-limit.html">Fixing a VRM that is over cluster&#x27;s limits</a></li><li><a href="geometry-nodes-before-export.html" aria-current="page">Checks before exporting Geometry Nodes</a></li><li><a href="hair-triangle-budget.html">Thinking about a hair triangle budget</a></li><li><a href="common-mistakes.html">Common mistakes before export</a></li><li><a href="tools/cluster-vrm-limit-calculator.html">Free cluster VRM Limit Calculator</a></li></ul></nav>
+<main>
+<h1>Checks before exporting Geometry Nodes</h1>
+<p>Geometry Nodes builds geometry while Blender is running. An exporter writes a file that another program reads without your node tree. Before you export, make sure the file will contain what you see in the viewport.</p>
+<h2>Five checks</h2>
+<ol>
+<li><strong>Look at the evaluated result.</strong> The Statistics overlay counts the geometry after modifiers. Write the triangle count down so you can compare after export.</li>
+<li><strong>Know what is an instance.</strong> Scattered objects are often instances. Use the Spreadsheet editor to see whether your result holds mesh data or instances, because exporters can treat the two differently.</li>
+<li><strong>Check attributes you rely on.</strong> Colors or UVs created inside the node tree only reach the file if the exporter writes them. Name them clearly and check the export settings.</li>
+<li><strong>Freeze randomness.</strong> If the tree uses random values, set a fixed seed so the exported result matches the one you approved.</li>
+<li><strong>Re-import and compare.</strong> Import the exported file into an empty scene and compare the triangle count, materials and look with your notes from step 1.</li>
+</ol>
+<h2>When the exported file does not match</h2>
+<p>The usual fix is to turn the procedural result into plain mesh data on a copy before export, so the exporter has nothing to evaluate. Keep the original node setup so you can change it later.</p>
+<div class="product"><strong>GN Bake &amp; Export</strong> ($19)<br>See the product page for the current version, features and supported Blender versions.<br><a href="https://preflightlab3d.itch.io/gn-bake-export">https://preflightlab3d.itch.io/gn-bake-export</a><br><a href="https://preflightlab.gumroad.com/l/gn-bake-export">https://preflightlab.gumroad.com/l/gn-bake-export</a></div>
+<div class="box">Exporter options differ between Blender versions and formats. Check the documentation of the exporter you use for your version.</div>
+<footer><p>Preflight Lab. Written with AI assistance and checked against the product records; limits checked against cluster's help page on 2026-12-16. Not affiliated with cluster, Inc. or the Blender Foundation. Blender is a trademark of the Blender Foundation.</p></footer>
+</main>
+</body>
+</html>

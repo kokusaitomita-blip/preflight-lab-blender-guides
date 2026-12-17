@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Check and fix a VRM 1.0 avatar over cluster's upload limits in Blender: 72,000 triangles, 25 materials and submeshes, 1,000 nodes, 8,192 px textures, 100 MB.">
+<title>Fix a VRM Over cluster&#x27;s Limits in Blender | Preflight Lab</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F7F5;color:#1A1A1A;font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:#1E1E1E;color:#FFF;padding:18px 6%}header a{color:#FFF;text-decoration:none;font-weight:700}
+nav{background:#FFF;border-bottom:1px solid #D0D0CC;padding:6px 6%}nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px}
+nav a{display:inline-block;min-height:44px;padding:10px 0;color:#0B4F9C}nav a[aria-current=page]{color:#1A1A1A;font-weight:700;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:24px 6% 48px}h1{font-size:1.7rem;line-height:1.3}h2{font-size:1.25rem;margin-top:1.8em}
+a{color:#0B4F9C}a:focus{outline:3px solid #E07A1F;outline-offset:2px}code{background:#ECECE8;padding:1px 5px;border-radius:3px}
+.box{background:#FFF;border:1px solid #D0D0CC;border-left:6px solid #1E1E1E;border-radius:6px;padding:12px 16px;margin:18px 0}
+.product{background:#FFF;border:2px solid #1E1E1E;border-radius:6px;padding:14px 16px;margin:22px 0}.product a{word-break:break-all;display:inline-block;min-height:44px;padding:8px 0}
+table{border-collapse:collapse;width:100%;background:#FFF}th,td{border:1px solid #D0D0CC;padding:8px;text-align:left;vertical-align:top}
+footer{color:#4A4A4A;font-size:.9rem;border-top:1px solid #D0D0CC;margin-top:36px;padding-top:12px}</style>
+</head>
+<body>
+<header><a href="index.html">Preflight Lab Blender guides</a></header>
+<nav aria-label="Guides"><ul><li><a href="index.html">Which add-on do I need?</a></li><li><a href="fix-vrm-over-limit.html" aria-current="page">Fixing a VRM that is over cluster&#x27;s limits</a></li><li><a href="geometry-nodes-before-export.html">Checks before exporting Geometry Nodes</a></li><li><a href="hair-triangle-budget.html">Thinking about a hair triangle budget</a></li><li><a href="common-mistakes.html">Common mistakes before export</a></li><li><a href="tools/cluster-vrm-limit-calculator.html">Free cluster VRM Limit Calculator</a></li></ul></nav>
+<main>
+<h1>Fixing a VRM that is over cluster&#x27;s limits</h1>
+<p>cluster publishes upload limits for VRM 1.0 avatars. When one number is over, the upload is refused, so the job is to find which number is over and by how much before you spend time fixing the wrong thing.</p>
+<h2>The limits</h2>
+<table><thead><tr><th>Item</th><th>Limit</th></tr></thead><tbody>
+<tr><td>Triangles (all meshes, after triangulation)</td><td>72,000</td></tr>
+<tr><td>Materials</td><td>25</td></tr><tr><td>Submeshes</td><td>25</td></tr>
+<tr><td>Nodes (exported meshes, armature, empties and every bone; cameras and lights are not counted)</td><td>1,000</td></tr>
+<tr><td>Largest single texture edge</td><td>8,192 px</td></tr>
+<tr><td>Texture formats</td><td>PNG / JPEG only</td></tr>
+<tr><td>Total texture pixels</td><td>12,000,000 (warning only, not an upload limit)</td></tr>
+<tr><td>Exported .vrm file size</td><td>100 MB</td></tr>
+</tbody></table>
+<p>These are taken from cluster's help page "Limitations to custom avatars", checked on 2026-12-16. cluster can change them, and the official page always wins. For total texture pixels, the Japanese page gives 12M with M = 1,000 x 1,000 (12,000,000), while the English page lists 12,582,912. This guide uses the stricter 12,000,000. It is a warning only: cluster may compress or resize textures for display, and it is not an upload limit. Bone count is also described differently on the English and Japanese pages, so treat it as guidance rather than a hard limit.</p>
+<h2>Step 1: measure, then compare</h2>
+<ol>
+<li>In Blender, turn on <code>Viewport Overlays &gt; Statistics</code> and select only the objects you will export to read the triangle count.</li>
+<li>Count the materials actually assigned to exported meshes, not every material in the file.</li>
+<li>Export, then look at the file size of the .vrm file itself.</li>
+<li>Work out the percentage you are over: (your value - limit) / your value. At 80,000 triangles you need to remove 10%, not 8,000 triangles from a random place.</li>
+</ol>
+<p>Once you have the numbers, the free <a href="tools/cluster-vrm-limit-calculator.html">cluster VRM Limit Calculator</a> compares them with the limits above and works out the percentage for you, in your browser.</p>
+<h2>Step 2: fix the biggest overrun first</h2>
+<ul>
+<li><strong>Triangles:</strong> delete faces nobody sees (inside the clothes, under the hair), then reduce the densest parts. A Decimate modifier is quick but check the face and hands afterwards.</li>
+<li><strong>Materials and submeshes:</strong> merge materials that share a shader and differ only in texture by combining their textures into one image.</li>
+<li><strong>Nodes:</strong> remove empties and helper bones that are not needed in the exported file.</li>
+<li><strong>Textures and file size:</strong> use PNG or JPEG textures and scale large textures down; a smaller texture usually shrinks the file too.</li>
+</ul>
+<p>After each change, measure again. Fixing one item can move another, for example merging meshes changes the submesh count.</p>
+<h2>Counting by hand gets old</h2>
+<p>To measure these numbers inside Blender instead of by hand:</p>
+<div class="product"><strong>VRM Platform Preflight</strong> ($19)<br>Numeric checks for cluster VRM 1.0, for Blender 4.2 LTS. See the product page for the current version.<br><a href="https://preflightlab3d.itch.io/vrm-platform-preflight">https://preflightlab3d.itch.io/vrm-platform-preflight</a><br><a href="https://preflightlab.gumroad.com/l/vrm-platform-preflight">https://preflightlab.gumroad.com/l/vrm-platform-preflight</a><br><a href="https://superhivemarket.com/products/269984">https://superhivemarket.com/products/269984</a></div>
+<div class="box">Passing these numeric limits does not guarantee that cluster accepts an avatar. Rig, weights, expressions and spring bones are a separate topic.</div>
+<footer><p>Preflight Lab. Written with AI assistance and checked against the product records; limits checked against cluster's help page on 2026-12-16. Not affiliated with cluster, Inc. or the Blender Foundation. Blender is a trademark of the Blender Foundation.</p></footer>
+</main>
+</body>
+</html>
