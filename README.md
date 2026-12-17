@@ -2,6 +2,8 @@
 
 Free, static pages for people preparing Blender models for export, with a focus on cluster VRM 1.0 avatars.
 
+Japanese versions of all guides and the calculator: https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/ja/ （日本語版）
+
 ## What is here
 
 | Page | File |
