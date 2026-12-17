@@ -6,12 +6,12 @@ Free, static pages for people preparing Blender models for export, with a focus 
 
 | Page | File |
 |---|---|
-| Which add-on do I need? (start page) | `index.html` |
-| Fixing a VRM that is over cluster's limits | `fix-vrm-over-limit.html` |
-| Checks before exporting Geometry Nodes | `geometry-nodes-before-export.html` |
-| Thinking about a hair triangle budget | `hair-triangle-budget.html` |
-| Common mistakes before export | `common-mistakes.html` |
-| cluster VRM Limit Calculator | `tools/cluster-vrm-limit-calculator.html` |
+| Which add-on do I need? (start page) | [`index.html`](https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/) |
+| Fixing a VRM that is over cluster's limits | [`fix-vrm-over-limit.html`](https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/fix-vrm-over-limit.html) |
+| Checks before exporting Geometry Nodes | [`geometry-nodes-before-export.html`](https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/geometry-nodes-before-export.html) |
+| Thinking about a hair triangle budget | [`hair-triangle-budget.html`](https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/hair-triangle-budget.html) |
+| Common mistakes before export | [`common-mistakes.html`](https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/common-mistakes.html) |
+| cluster VRM Limit Calculator | [`tools/cluster-vrm-limit-calculator.html`](https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/tools/cluster-vrm-limit-calculator.html) |
 | Page not found | `404.html` |
 
 Everything here is free to read and use. The pages are plain HTML with inline CSS. They load no external fonts, scripts or images, use no analytics, cookies, or form submissions, and the calculator makes no network requests.
