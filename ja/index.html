@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Blenderの短いガイドと、ブラウザで使える無料のcluster VRM 1.0制限チェッカー。制限を超えたVRMの直し方、Geometry Nodesの書き出し前の確認、髪の三角形数の予算づくり。">
+<title>Blender VRM・Geometry Nodes・髪のガイド（日本語）| Preflight Lab</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F7F5;color:#1A1A1A;font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:#1E1E1E;color:#FFF;padding:18px 6%}header a{color:#FFF;text-decoration:none;font-weight:700}
+nav{background:#FFF;border-bottom:1px solid #D0D0CC;padding:6px 6%}nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px}
+nav a{display:inline-block;min-height:44px;padding:10px 0;color:#0B4F9C}nav a[aria-current=page]{color:#1A1A1A;font-weight:700;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:24px 6% 48px}h1{font-size:1.7rem;line-height:1.3}h2{font-size:1.25rem;margin-top:1.8em}
+a{color:#0B4F9C}a:focus{outline:3px solid #E07A1F;outline-offset:2px}code{background:#ECECE8;padding:1px 5px;border-radius:3px}
+.box{background:#FFF;border:1px solid #D0D0CC;border-left:6px solid #1E1E1E;border-radius:6px;padding:12px 16px;margin:18px 0}
+.product{background:#FFF;border:2px solid #1E1E1E;border-radius:6px;padding:14px 16px;margin:22px 0}.product a{word-break:break-all;display:inline-block;min-height:44px;padding:8px 0}
+table{border-collapse:collapse;width:100%;background:#FFF}th,td{border:1px solid #D0D0CC;padding:8px;text-align:left;vertical-align:top}
+footer{color:#4A4A4A;font-size:.9rem;border-top:1px solid #D0D0CC;margin-top:36px;padding-top:12px}</style>
+
+<!-- search-entry tags ja 2026-12-17 -->
+<link rel="canonical" href="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/ja/">
+<link rel="alternate" hreflang="en" href="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/">
+<link rel="alternate" hreflang="ja" href="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/ja/">
+<link rel="alternate" hreflang="x-default" href="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Preflight Lab">
+<meta property="og:title" content="Blender VRM・Geometry Nodes・髪のガイド（日本語）| Preflight Lab">
+<meta property="og:description" content="Blenderの短いガイドと、ブラウザで使える無料のcluster VRM 1.0制限チェッカー。制限を超えたVRMの直し方、Geometry Nodesの書き出し前の確認、髪の三角形数の予算づくり。">
+<meta property="og:url" content="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/ja/">
+<meta property="og:image" content="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Preflight Lab: Blender VRM, Geometry Nodes &amp; Hair Guides">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blender VRM・Geometry Nodes・髪のガイド（日本語）| Preflight Lab">
+<meta name="twitter:description" content="Blenderの短いガイドと、ブラウザで使える無料のcluster VRM 1.0制限チェッカー。制限を超えたVRMの直し方、Geometry Nodesの書き出し前の確認、髪の三角形数の予算づくり。">
+<meta name="twitter:image" content="https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/ja/#website","name":"Preflight Lab Blender ガイド（日本語）","url":"https://kokusaitomita-blip.github.io/preflight-lab-blender-guides/ja/","description":"Blenderの短いガイドと、ブラウザで使える無料のcluster VRM 1.0制限チェッカー。制限を超えたVRMの直し方、Geometry Nodesの書き出し前の確認、髪の三角形数の予算づくり。","inLanguage":"ja","publisher":{"@type":"Organization","name":"Preflight Lab"}}</script>
+</head>
+<body>
+<header><a href="index.html">Preflight Lab Blender ガイド</a></header>
+<nav aria-label="ガイド"><ul><li><a href="index.html" aria-current="page">どのアドオンが必要？</a></li><li><a href="fix-vrm-over-limit.html">clusterの制限を超えたVRMを直す</a></li><li><a href="geometry-nodes-before-export.html">Geometry Nodesを書き出す前の確認</a></li><li><a href="hair-triangle-budget.html">髪の三角形数の予算を考える</a></li><li><a href="common-mistakes.html">書き出し前によくあるミス</a></li><li><a href="tools/cluster-vrm-limit-calculator.html">無料のcluster VRM制限チェッカー</a></li><li><a href="../index.html" hreflang="en" lang="en">English</a></li></ul></nav>
+<main>
+<h1>どのアドオンが必要？</h1>
+<p>Preflight LabのBlender用アドオン3つは、それぞれ別の悩みに答えるものです。いま困っていることから選んでください。</p>
+<table><thead><tr><th>困っていること</th><th>最初に読むもの</th></tr></thead><tbody>
+<tr><td>VRMアバターが、clusterのアップロード制限（三角形数、マテリアル、ノード、テクスチャ、ファイルサイズ）を超えているかもしれない。</td><td><a href="fix-vrm-over-limit.html">制限を超えたVRMを直す</a>、次にVRM Platform Preflight</td></tr>
+<tr><td>Geometry Nodesで作った結果がBlender上では正しく見えるので、書き出す前に確認したい。</td><td><a href="geometry-nodes-before-export.html">Geometry Nodesを書き出す前の確認</a>、次にGN Bake &amp; Export</td></tr>
+<tr><td>アニメ調の髪型に使ってよい三角形数を決めたい。</td><td><a href="hair-triangle-budget.html">髪の三角形数の予算を考える</a>、次にAnime Hair Budget</td></tr>
+</tbody></table>
+<p>迷ったら、先に<a href="common-mistakes.html">書き出し前によくあるミス</a>を読んでください。3つのどれにも当てはまる内容です。</p>
+<h2>無料のcluster VRM制限チェッカー</h2>
+<p>Blenderで数値をもう調べてあるなら、無料の<a href="tools/cluster-vrm-limit-calculator.html">cluster VRM制限チェッカー</a>に入力してください。ブラウザの中だけで動き、通信は一切しません。clusterのVRM 1.0の制限ごとにPASS・FAIL・WARNを表示します。clusterがアバターを受け付けることを保証するものではありません。</p>
+<h2>3つのアドオン</h2>
+<div class="product"><strong>VRM Platform Preflight</strong>（$19）<br>cluster VRM 1.0向けの数値チェック。Blender 4.2 LTS用です。最新のバージョンは商品ページで確認してください。<br><a href="https://preflightlab3d.itch.io/vrm-platform-preflight">https://preflightlab3d.itch.io/vrm-platform-preflight</a><br><a href="https://preflightlab.gumroad.com/l/vrm-platform-preflight">https://preflightlab.gumroad.com/l/vrm-platform-preflight</a><br><a href="https://superhivemarket.com/products/269984">https://superhivemarket.com/products/269984</a></div><div class="product"><strong>GN Bake &amp; Export</strong>（$19）<br>最新のバージョン、機能、対応するBlenderのバージョンは商品ページで確認してください。<br><a href="https://preflightlab3d.itch.io/gn-bake-export">https://preflightlab3d.itch.io/gn-bake-export</a><br><a href="https://preflightlab.gumroad.com/l/gn-bake-export">https://preflightlab.gumroad.com/l/gn-bake-export</a></div><div class="product"><strong>Anime Hair Budget</strong>（$25）<br>最新のバージョン、機能、対応するBlenderのバージョンは商品ページで確認してください。<br><a href="https://preflightlab3d.itch.io/anime-hair-budget">https://preflightlab3d.itch.io/anime-hair-budget</a><br><a href="https://preflightlab.gumroad.com/l/anime-hair-budget">https://preflightlab.gumroad.com/l/anime-hair-budget</a></div>
+<div class="box">このガイドはBlenderの一般的な手順を説明したものです。ここに出てくる商品名は案内であって、約束ではありません。各アドオンでできることは、それぞれの商品ページに書かれています。</div>
+<footer><p>Preflight Lab。AIの補助を受けて作成し、製品の記録と照合しています。制限値は2026-12-16にclusterのヘルプページで確認しました。cluster, Inc.およびBlender Foundationとは関係ありません。BlenderはBlender Foundationの商標です。</p></footer>
+</main>
+</body>
+</html>
